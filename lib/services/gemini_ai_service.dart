@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
-import '../config/env_config.dart';
+import '../config/app_config.dart';
 
 class GeminiAIService {
   static final GeminiAIService _instance = GeminiAIService._internal();
@@ -13,14 +13,26 @@ class GeminiAIService {
 
   /// Initialize the Gemini AI model
   void initialize() {
-    if (EnvConfig.geminiApiKey == 'YOUR_GEMINI_API_KEY_HERE') {
-      debugPrint('Warning: Please set your actual Gemini API key in env_config.dart');
+    if (!AppConfig.enableAI || !AppConfig.isAIAvailable) {
+      debugPrint('Warning: Please set your actual Gemini API key in app_config.dart');
       return;
     }
 
     _model = GenerativeModel(
       model: 'gemini-1.5-flash',
-      apiKey: EnvConfig.geminiApiKey,
+      apiKey: AppConfig.geminiApiKey,
+      generationConfig: GenerationConfig(
+        temperature: 0.4,
+        topK: 32,
+        topP: 1,
+        maxOutputTokens: 512,
+      ),
+      safetySettings: [
+        SafetySetting(HarmCategory.harassment, HarmBlockThreshold.medium),
+        SafetySetting(HarmCategory.hateSpeech, HarmBlockThreshold.medium),
+        SafetySetting(HarmCategory.sexuallyExplicit, HarmBlockThreshold.medium),
+        SafetySetting(HarmCategory.dangerousContent, HarmBlockThreshold.medium),
+      ],
     );
   }
 
@@ -87,14 +99,10 @@ Please provide a concise description (2-3 sentences) that would be helpful for c
 
       final Uint8List imageBytes = await imageFile.readAsBytes();
 
-      const prompt = '''
+final categories = AppConfig.reportCategories.join('\n- ');
+      final prompt = '''
 Based on this image, suggest the most appropriate category from these options:
-- Garbage
-- Road Damage
-- Street Light
-- Water Supply
-- Public Toilet
-- Other
+- $categories
 
 Respond with ONLY the category name, nothing else.
 ''';
@@ -115,16 +123,7 @@ Respond with ONLY the category name, nothing else.
       final suggestion = response.text!.trim();
       
       // Validate that the response matches one of our categories
-      const validCategories = [
-        'Garbage',
-        'Road Damage',
-        'Street Light',
-        'Water Supply',
-        'Public Toilet',
-        'Other'
-      ];
-      
-      for (final category in validCategories) {
+      for (final category in AppConfig.reportCategories) {
         if (suggestion.toLowerCase().contains(category.toLowerCase())) {
           return category;
         }
@@ -172,7 +171,81 @@ Respond with ONLY the category name, nothing else.
 
   /// Check if the service is properly configured
   bool isConfigured() {
-    return EnvConfig.geminiApiKey != 'YOUR_GEMINI_API_KEY_HERE' && 
-           EnvConfig.geminiApiKey.isNotEmpty;
+    return AppConfig.enableAI && AppConfig.isAIAvailable;
+  }
+  
+  /// Generate severity assessment from image and description
+  Future<int> assessSeverity(String description, {File? imageFile}) async {
+    try {
+      if (_model == null) {
+        initialize();
+        if (_model == null) return 1;
+      }
+
+      final prompt = '''
+Assess the severity of this civic issue: "$description"
+
+Rate the severity on a scale of 1-5 where:
+1 = Low (minor inconvenience, can wait)
+2 = Medium-Low (noticeable issue, should be addressed soon)
+3 = Medium (affects daily life, needs attention)
+4 = High (serious issue, urgent attention needed)
+5 = Critical (emergency, immediate action required)
+
+Respond with only the number (1-5), nothing else.
+''';
+
+      List<Part> parts = [TextPart(prompt)];
+      
+      // Add image if available for better assessment
+      if (imageFile != null) {
+        try {
+          final imageBytes = await imageFile.readAsBytes();
+          parts.add(DataPart('image/jpeg', imageBytes));
+        } catch (e) {
+          debugPrint('Could not read image for severity assessment: $e');
+        }
+      }
+
+      final content = [Content.multi(parts)];
+      final response = await _model!.generateContent(content);
+      
+      if (response.text != null && response.text!.isNotEmpty) {
+        final severityText = response.text!.trim();
+        final severity = int.tryParse(severityText);
+        
+        if (severity != null && severity >= 1 && severity <= 5) {
+          return severity;
+        }
+      }
+      
+      return 1; // Default severity if parsing fails
+      
+    } catch (e) {
+      debugPrint('Error assessing severity: $e');
+      return 1; // Default severity
+    }
+  }
+  
+  /// Test AI connection
+  Future<bool> testConnection() async {
+    try {
+      if (!isConfigured()) {
+        return false;
+      }
+
+      if (_model == null) {
+        initialize();
+        if (_model == null) return false;
+      }
+
+      final content = [Content.text('Hello, are you working?')];
+      final response = await _model!.generateContent(content);
+      
+      return response.text != null && response.text!.isNotEmpty;
+    } catch (e) {
+      debugPrint('AI connection test failed: $e');
+      return false;
+    }
   }
 }
