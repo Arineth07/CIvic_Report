@@ -93,10 +93,9 @@ class _EnhancedReportScreenState extends State<EnhancedReportScreen> {
         return;
       }
 
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
-      );
-
+     final position = await Geolocator.getCurrentPosition(
+    desiredAccuracy: LocationAccuracy.high,
+);
       if (!mounted) return;
       setState(() {
         _currentPosition = position;

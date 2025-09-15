@@ -7,14 +7,19 @@ import '../config/app_config.dart';
 class GeminiAIService {
   static final GeminiAIService _instance = GeminiAIService._internal();
   factory GeminiAIService() => _instance;
-  GeminiAIService._internal();
 
   GenerativeModel? _model;
 
+  GeminiAIService._internal() {
+    // Initialize the model during construction
+    initialize();
+  }
+
   /// Initialize the Gemini AI model
   void initialize() {
-    if (!AppConfig.enableAI || !AppConfig.isAIAvailable) {
-      debugPrint('Warning: Please set your actual Gemini API key in app_config.dart');
+    if (_model != null || !AppConfig.enableAI || !AppConfig.isAIAvailable) {
+      debugPrint(
+          'Warning: Please set your actual Gemini API key in app_config.dart');
       return;
     }
 
@@ -39,11 +44,9 @@ class GeminiAIService {
   /// Generate description for civic report from image
   Future<String> generateCivicReportDescription(File imageFile) async {
     try {
-      if (_model == null) {
-        initialize();
-        if (_model == null) {
-          throw Exception('Gemini AI model not initialized. Please check your API key.');
-        }
+      if (!isConfigured() || _model == null) {
+        throw Exception(
+            'Gemini AI model not initialized. Please check your API key.');
       }
 
       // Read image bytes
@@ -69,7 +72,7 @@ Please provide a concise description (2-3 sentences) that would be helpful for c
       ];
 
       final response = await _model!.generateContent(content);
-      
+
       if (response.text == null || response.text!.isEmpty) {
         return 'Unable to generate description for this image.';
       }
@@ -77,11 +80,14 @@ Please provide a concise description (2-3 sentences) that would be helpful for c
       return response.text!.trim();
     } catch (e) {
       debugPrint('Error generating AI description: $e');
-      if (e.toString().contains('API_KEY_INVALID') || e.toString().contains('permission')) {
+      if (e.toString().contains('API_KEY_INVALID') ||
+          e.toString().contains('permission')) {
         return 'Invalid API key. Please check your Gemini API key configuration.';
-      } else if (e.toString().contains('quota') || e.toString().contains('limit')) {
+      } else if (e.toString().contains('quota') ||
+          e.toString().contains('limit')) {
         return 'API quota exceeded. Please try again later.';
-      } else if (e.toString().contains('network') || e.toString().contains('connection')) {
+      } else if (e.toString().contains('network') ||
+          e.toString().contains('connection')) {
         return 'Network error. Please check your internet connection and try again.';
       } else {
         return 'Unable to generate description. Please try again or add a manual description.';
@@ -92,14 +98,13 @@ Please provide a concise description (2-3 sentences) that would be helpful for c
   /// Generate a suggested category based on the image
   Future<String?> suggestCategory(File imageFile) async {
     try {
-      if (_model == null) {
-        initialize();
-        if (_model == null) return null;
+      if (!isConfigured() || _model == null) {
+        return null;
       }
 
       final Uint8List imageBytes = await imageFile.readAsBytes();
 
-final categories = AppConfig.reportCategories.join('\n- ');
+      final categories = AppConfig.reportCategories.join('\n- ');
       final prompt = '''
 Based on this image, suggest the most appropriate category from these options:
 - $categories
@@ -115,20 +120,20 @@ Respond with ONLY the category name, nothing else.
       ];
 
       final response = await _model!.generateContent(content);
-      
+
       if (response.text == null || response.text!.isEmpty) {
         return null;
       }
 
       final suggestion = response.text!.trim();
-      
+
       // Validate that the response matches one of our categories
       for (final category in AppConfig.reportCategories) {
         if (suggestion.toLowerCase().contains(category.toLowerCase())) {
           return category;
         }
       }
-      
+
       return null;
     } catch (e) {
       debugPrint('Error suggesting category: $e');
@@ -139,29 +144,28 @@ Respond with ONLY the category name, nothing else.
   /// Classify severity of a text-based description
   Future<String?> classifyTextSeverity(String prompt) async {
     try {
-      if (_model == null) {
-        initialize();
-        if (_model == null) return null;
+      if (!isConfigured() || _model == null) {
+        return null;
       }
 
       final content = [Content.text(prompt)];
       final response = await _model!.generateContent(content);
-      
+
       if (response.text == null || response.text!.isEmpty) {
         return null;
       }
 
       final severity = response.text!.trim();
-      
+
       // Validate that the response matches one of our severity levels
       const validSeverityLevels = ['Low', 'Medium', 'High'];
-      
+
       for (final level in validSeverityLevels) {
         if (severity.toLowerCase().contains(level.toLowerCase())) {
           return level;
         }
       }
-      
+
       return null;
     } catch (e) {
       debugPrint('Error classifying severity: $e');
@@ -173,13 +177,12 @@ Respond with ONLY the category name, nothing else.
   bool isConfigured() {
     return AppConfig.enableAI && AppConfig.isAIAvailable;
   }
-  
+
   /// Generate severity assessment from image and description
   Future<int> assessSeverity(String description, {File? imageFile}) async {
     try {
-      if (_model == null) {
-        initialize();
-        if (_model == null) return 1;
+      if (!isConfigured() || _model == null) {
+        return 1; // Default severity
       }
 
       final prompt = '''
@@ -196,7 +199,7 @@ Respond with only the number (1-5), nothing else.
 ''';
 
       List<Part> parts = [TextPart(prompt)];
-      
+
       // Add image if available for better assessment
       if (imageFile != null) {
         try {
@@ -209,39 +212,34 @@ Respond with only the number (1-5), nothing else.
 
       final content = [Content.multi(parts)];
       final response = await _model!.generateContent(content);
-      
+
       if (response.text != null && response.text!.isNotEmpty) {
         final severityText = response.text!.trim();
         final severity = int.tryParse(severityText);
-        
+
         if (severity != null && severity >= 1 && severity <= 5) {
           return severity;
         }
       }
-      
+
       return 1; // Default severity if parsing fails
-      
     } catch (e) {
       debugPrint('Error assessing severity: $e');
       return 1; // Default severity
     }
   }
-  
+
   /// Test AI connection
   Future<bool> testConnection() async {
     try {
       if (!isConfigured()) {
+        debugPrint('AI connection test failed: Service not configured.');
         return false;
-      }
-
-      if (_model == null) {
-        initialize();
-        if (_model == null) return false;
       }
 
       final content = [Content.text('Hello, are you working?')];
       final response = await _model!.generateContent(content);
-      
+
       return response.text != null && response.text!.isNotEmpty;
     } catch (e) {
       debugPrint('AI connection test failed: $e');

@@ -22,17 +22,18 @@ class _ReportScreenState extends State<ReportScreen> {
   bool _isSubmitting = false; // 3. Loading indicator for submit
   String _locationMessage = "Initializing..."; // 4. Location status message
   String?
-  _selectedCategory; // 5. Optional: local category selection (not persisted if column missing)
+      _selectedCategory; // 5. Optional: local category selection (not persisted if column missing)
   Key _categoryDropdownKey = UniqueKey(); // Key to reset dropdown
   final TextEditingController _descController =
       TextEditingController(); // 6. Optional description
   String? _aiDescription; // 7. AI-generated description
   bool _isGeneratingDescription = false; // 8. Loading state for AI generation
-  
+
   // Severity detection
   String? _selectedSeverity; // 9. Severity level
   String? _aiSeverity; // 10. AI-determined severity
-  bool _isClassifyingSeverity = false; // 11. Loading state for severity classification
+  bool _isClassifyingSeverity =
+      false; // 11. Loading state for severity classification
 
   // Dashboard state
   bool _isLoadingReports = false;
@@ -48,7 +49,7 @@ class _ReportScreenState extends State<ReportScreen> {
     'Public Toilet',
     'Other',
   ];
-  
+
   // Severity levels
   final List<String> _severityLevels = const <String>[
     'Low',
@@ -95,10 +96,7 @@ class _ReportScreenState extends State<ReportScreen> {
       }
 
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-        ),
-      );
+          desiredAccuracy: LocationAccuracy.high);
 
       if (!mounted) return;
       setState(() {
@@ -123,9 +121,10 @@ class _ReportScreenState extends State<ReportScreen> {
         if (!mounted) return;
         setState(() {
           _selectedImage = File(picked.path);
-          _aiDescription = null; // Reset AI description when new image is selected
+          _aiDescription =
+              null; // Reset AI description when new image is selected
         });
-        
+
         // Automatically generate AI description, suggest category, and classify severity
         await _generateAIDescription();
         await _suggestCategory();
@@ -139,19 +138,20 @@ class _ReportScreenState extends State<ReportScreen> {
   // Generate AI description from image
   Future<void> _generateAIDescription() async {
     if (_selectedImage == null) return;
-    
+
     final geminiService = GeminiAIService();
     if (!geminiService.isConfigured()) {
       debugPrint('Gemini AI service not configured');
       return;
     }
-    
+
     setState(() {
       _isGeneratingDescription = true;
     });
-    
+
     try {
-      final description = await geminiService.generateCivicReportDescription(_selectedImage!);
+      final description =
+          await geminiService.generateCivicReportDescription(_selectedImage!);
       if (!mounted) return;
       setState(() {
         _aiDescription = description;
@@ -160,7 +160,8 @@ class _ReportScreenState extends State<ReportScreen> {
       debugPrint('Error generating AI description: $e');
       if (mounted) {
         setState(() {
-          _aiDescription = 'Error generating description. Please add a manual description.';
+          _aiDescription =
+              'Error generating description. Please add a manual description.';
         });
       }
     } finally {
@@ -175,12 +176,13 @@ class _ReportScreenState extends State<ReportScreen> {
   // Suggest category using AI
   Future<void> _suggestCategory() async {
     if (_selectedImage == null) return;
-    
+
     final geminiService = GeminiAIService();
     if (!geminiService.isConfigured()) return;
-    
+
     try {
-      final suggestedCategory = await geminiService.suggestCategory(_selectedImage!);
+      final suggestedCategory =
+          await geminiService.suggestCategory(_selectedImage!);
       if (suggestedCategory != null && mounted) {
         setState(() {
           _selectedCategory = suggestedCategory;
@@ -193,23 +195,25 @@ class _ReportScreenState extends State<ReportScreen> {
 
   // Use AI description as manual description
   void _useAIDescription() {
-    if (_aiDescription != null && !_aiDescription!.toLowerCase().contains('error')) {
+    if (_aiDescription != null &&
+        !_aiDescription!.toLowerCase().contains('error')) {
       setState(() {
         _descController.text = _aiDescription!;
       });
     }
   }
-  
+
   // Classify severity using AI
   Future<void> _classifySeverity() async {
-    if (_aiDescription == null || _aiDescription!.toLowerCase().contains('error')) {
+    if (_aiDescription == null ||
+        _aiDescription!.toLowerCase().contains('error')) {
       return;
     }
-    
+
     setState(() {
       _isClassifyingSeverity = true;
     });
-    
+
     try {
       // Use AI to classify severity based on the description
       final geminiService = GeminiAIService();
@@ -217,7 +221,7 @@ class _ReportScreenState extends State<ReportScreen> {
         debugPrint('Gemini AI service not configured');
         return;
       }
-      
+
       // Create a prompt for severity classification
       final severityPrompt = '''
 Based on the following civic issue description, classify the severity level as Low, Medium, or High.
@@ -230,12 +234,13 @@ Classification criteria:
 - High: Critical issues that pose immediate safety or health risks (e.g., dangerous road damage, major water leaks, large garbage accumulations, safety hazards)
 
 Respond with only one word: Low, Medium, or High.''';
-      
+
       final severity = await geminiService.classifyTextSeverity(severityPrompt);
       if (severity != null && mounted) {
         setState(() {
           _aiSeverity = severity;
-          _selectedSeverity = severity; // Auto-select the AI-determined severity
+          _selectedSeverity =
+              severity; // Auto-select the AI-determined severity
         });
       }
     } catch (e) {
@@ -276,7 +281,8 @@ Respond with only one word: Low, Medium, or High.''';
       // Save image locally and use file path as image_url
       if (_selectedImage != null) {
         try {
-          final localPath = await LocalDatabase.instance.copyImageToAppDir(_selectedImage!);
+          final localPath =
+              await LocalDatabase.instance.copyImageToAppDir(_selectedImage!);
           imageUrl = 'file://$localPath';
         } catch (e) {
           debugPrint('Failed to save image locally: $e');
@@ -291,7 +297,9 @@ Respond with only one word: Low, Medium, or High.''';
         'is_public': true,
         'created_at': DateTime.now().toIso8601String(),
         'category': _selectedCategory,
-        'description': _descController.text.trim().isEmpty ? null : _descController.text.trim(),
+        'description': _descController.text.trim().isEmpty
+            ? null
+            : _descController.text.trim(),
         'ai_description': _aiDescription,
         'severity': _selectedSeverity,
         'ai_severity': _aiSeverity,
@@ -303,11 +311,16 @@ Respond with only one word: Low, Medium, or High.''';
       // Try Supabase upload non-blocking; if it fails, local DB still has it
       try {
         final filePath = _selectedImage!.path;
-        final fileExt = filePath.contains('.') ? filePath.split('.').last : 'jpg';
-        final uniqueName = 'public/${DateTime.now().millisecondsSinceEpoch}.$fileExt';
+        final fileExt =
+            filePath.contains('.') ? filePath.split('.').last : 'jpg';
+        final uniqueName =
+            'public/${DateTime.now().millisecondsSinceEpoch}.$fileExt';
         final supabase = Supabase.instance.client;
-        await supabase.storage.from('report_images').upload(uniqueName, _selectedImage!);
-        final publicUrl = supabase.storage.from('report_images').getPublicUrl(uniqueName);
+        await supabase.storage
+            .from('report_images')
+            .upload(uniqueName, _selectedImage!);
+        final publicUrl =
+            supabase.storage.from('report_images').getPublicUrl(uniqueName);
         final supabaseData = Map<String, dynamic>.from(data);
         supabaseData['image_url'] = publicUrl;
         await supabase.from('reports').insert(supabaseData);
@@ -372,7 +385,8 @@ Respond with only one word: Low, Medium, or High.''';
       final myReports = await LocalDatabase.instance.fetchReports(limit: 50);
 
       // Completed near you (within ~1km) from local DB
-      final completed = await LocalDatabase.instance.fetchReportsByStatus('completed', limit: 200);
+      final completed = await LocalDatabase.instance
+          .fetchReportsByStatus('completed', limit: 200);
 
       final pos = _currentPosition;
       List<dynamic> nearby = completed;
@@ -528,8 +542,7 @@ Respond with only one word: Low, Medium, or High.''';
           const SizedBox(height: 16),
 
           // 5. AI-Generated Description
-          if (_selectedImage != null) 
-            _buildAIDescriptionSection(),
+          if (_selectedImage != null) _buildAIDescriptionSection(),
 
           const SizedBox(height: 16),
 
@@ -828,7 +841,7 @@ Respond with only one word: Low, Medium, or High.''';
       ),
     );
   }
-  
+
   // Get color for severity level
   Color _getSeverityColor(String severity) {
     switch (severity.toLowerCase()) {

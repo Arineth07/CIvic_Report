@@ -42,7 +42,7 @@ A comprehensive Flutter application for reporting and managing civic issues with
 - **Row Level Security**: Secure data access with RLS policies
 
 ### AI Integration
-- **OpenAI GPT-4 Vision**: Image analysis and description generation
+- **Google Gemini**: Image analysis and description generation
 - **Custom AI Models**: Categorization and priority assessment
 
 ## 📱 Screenshots
@@ -95,8 +95,8 @@ A comprehensive Flutter application for reporting and managing civic issues with
    - Run the database schema from `lib/database/database_schema.sql`
 
 5. **Configure OpenAI API**
-   - Get an OpenAI API key
-   - Update `lib/services/ai_service.dart` with your API key
+   - Get a Google Gemini API key from Google AI Studio.
+   - Update `lib/config/app_config.dart` with your API key.
 
 6. **Run the application**
    ```bash
@@ -233,7 +233,7 @@ flutter test test/widget_test.dart
 ### Environment Variables
 - `SUPABASE_URL`: Your Supabase project URL
 - `SUPABASE_ANON_KEY`: Your Supabase anonymous key
-- `OPENAI_API_KEY`: Your OpenAI API key
+- `GEMINI_API_KEY`: Your Google Gemini API key
 
 ### App Configuration
 - Update app name and description in `pubspec.yaml`

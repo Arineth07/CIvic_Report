@@ -27,12 +27,12 @@ flutter pub get
 
 ### 3. Configure API Key
 
-Open `lib/config/env_config.dart` and replace the placeholder with your actual API key:
+Open `lib/config/app_config.dart` and replace the placeholder with your actual API key:
 
 ```dart
-class EnvConfig {
+class AppConfig {
   // Replace with your actual Gemini API key
-  static const String geminiApiKey = 'YOUR_ACTUAL_API_KEY_HERE';
+  static const String geminiApiKey = 'YOUR_GEMINI_API_KEY_HERE';
   
   static const bool isProduction = false;
 }
