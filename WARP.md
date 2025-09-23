@@ -136,7 +136,7 @@ lib/
 
 1. **`pubspec.yaml`**: Dependencies and app metadata
 2. **`firebase_options.dart`**: Firebase configuration (auto-generated)
-3. **`lib/config/env_config.dart`**: Environment variables (API keys)
+3. **`lib/config/app_config.dart`**: API keys, feature flags, and environment variables
 4. **`lib/supabase_credentials.dart`**: Supabase connection details
 5. **`analysis_options.yaml`**: Linting rules and code quality settings
 
@@ -156,7 +156,7 @@ lib/
 - Always maintain backward compatibility
 
 **AI Features**:
-- Test with valid Gemini API key in `lib/config/env_config.dart`
+- Test with valid Gemini API key in `lib/config/app_config.dart`
 - Implement graceful fallback for when AI is unavailable
 - Consider cost implications of AI API calls
 
@@ -174,7 +174,7 @@ lib/
 
 ### Environment Configuration
 Update these files with actual credentials (never commit real API keys):
-- `lib/config/env_config.dart` - Gemini API key
+- `lib/config/app_config.dart` - Gemini API key
 - `lib/firebase_options.dart` - Firebase config
 - `lib/supabase_credentials.dart` - Supabase URL and keys
 
@@ -210,8 +210,8 @@ test/
 - Check Row Level Security (RLS) policies in Supabase dashboard
 - Ensure storage bucket exists and has proper permissions
 
-### AI Integration Issues
-- Confirm Gemini API key is valid in `env_config.dart` 
+### AI Integration Issues 
+- Confirm Gemini API key is valid in `lib/config/app_config.dart`
 - Check API quotas and billing in Google AI Studio
 - Test network connectivity for API calls
 
@@ -232,4 +232,3 @@ test/
 - Validate and sanitize all user inputs
 - Implement proper image upload validation
 - Consider data privacy implications for location data
-

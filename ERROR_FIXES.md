@@ -15,10 +15,7 @@ This document outlines all the errors that were identified and fixed in the Civi
 - ✅ Proper error logging for debugging
 
 ### 3. **AI Service Improvements**
-- ✅ Added availability check for OpenAI API key
-- ✅ Graceful fallback when AI service is not configured
-- ✅ Better error messages for users
-- ✅ Centralized configuration in AppConfig
+- ✅ Switched from OpenAI to Google Gemini for better performance and features.
 
 ### 4. **Notification Service**
 - ✅ Added error handling for notification initialization
@@ -41,8 +38,9 @@ This document outlines all the errors that were identified and fixed in the Civi
 ### 1. **AppConfig Class** (`lib/config/app_config.dart`)
 ```dart
 class AppConfig {
-  static const bool enableAI = false; // Feature flag
-  static const bool isAIAvailable = openaiApiKey != 'YOUR_OPENAI_API_KEY';
+  static const bool enableAI = true; // Feature flag
+  static const String geminiApiKey = 'YOUR_GEMINI_API_KEY_HERE';
+  static const bool isAIAvailable = geminiApiKey != 'YOUR_GEMINI_API_KEY_HERE';
   // ... other configuration
 }
 ```
@@ -84,7 +82,7 @@ static Future<String> generateDescriptionFromImage(File imageFile) async {
 ### 1. **Configure API Keys**
 Update `lib/config/app_config.dart`:
 ```dart
-static const String openaiApiKey = 'your-actual-api-key-here';
+static const String geminiApiKey = 'your-actual-api-key-here';
 ```
 
 ### 2. **Enable Features**
@@ -179,4 +177,3 @@ If you encounter any issues:
 ---
 
 **All major errors have been fixed and the app should now run without crashes! 🎉**
-

@@ -7,7 +7,7 @@ import 'otp_verification_screen.dart';
 /// Screen for phone number authentication
 /// Users enter their phone number to receive OTP
 class PhoneAuthScreen extends StatefulWidget {
-  const PhoneAuthScreen({Key? key}) : super(key: key);
+  const PhoneAuthScreen({super.key});
 
   @override
   State<PhoneAuthScreen> createState() => _PhoneAuthScreenState();
@@ -291,7 +291,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                       fontSize: 14,
                       color: Colors.grey[600],
                     ),
-                    children: [
+                    children: const [
                       TextSpan(
                         text: 'Terms of Service',
                         style: TextStyle(
@@ -299,7 +299,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                           decoration: TextDecoration.underline,
                         ),
                       ),
-                      const TextSpan(text: ' and '),
+                      TextSpan(text: ' and '),
                       TextSpan(
                         text: 'Privacy Policy',
                         style: TextStyle(

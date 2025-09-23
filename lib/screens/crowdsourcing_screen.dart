@@ -21,7 +21,7 @@ class _CrowdsourcingScreenState extends State<CrowdsourcingScreen> {
   String _sortBy = 'upvotes';
   
   // Store user votes locally
-  Set<String> _userUpvotes = {};
+  final Set<String> _userUpvotes = {};
 
   final List<String> _filterOptions = [
     'all',

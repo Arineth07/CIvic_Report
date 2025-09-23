@@ -10,12 +10,12 @@ class AnalyticsScreen extends StatefulWidget {
   final String timePeriod;
 
   const AnalyticsScreen({
-    Key? key,
+    super.key,
     required this.reportStats,
     required this.categoryStats,
     required this.performanceMetrics,
     required this.timePeriod,
-  }) : super(key: key);
+  });
 
   @override
   State<AnalyticsScreen> createState() => _AnalyticsScreenState();
@@ -59,7 +59,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
             ],
           ),
         ),
-        
+
         // Tab view content
         Expanded(
           child: TabBarView(
@@ -106,15 +106,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           Row(
             children: [
               Expanded(
                 child: _buildMetricCard(
                   'Pending',
-                  widget.performanceMetrics['pendingReports']?.toString() ?? '0',
+                  widget.performanceMetrics['pendingReports']?.toString() ??
+                      '0',
                   Icons.pending,
                   Colors.orange,
                   'Needs attention',
@@ -169,9 +170,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
                   ),
                 ),
               ),
-              
+
               const SizedBox(width: 16),
-              
+
               // Category breakdown
               Expanded(
                 child: Card(
@@ -401,9 +402,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
 
   /// Build metric card widget
   Widget _buildMetricCard(
-    String title, 
-    String value, 
-    IconData icon, 
+    String title,
+    String value,
+    IconData icon,
     Color color,
     String subtitle,
   ) {
@@ -505,9 +506,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
   BarChartData _buildCategoryBarChartData() {
     final sortedCategories = widget.categoryStats.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    
-    final maxValue = sortedCategories.isNotEmpty ? sortedCategories.first.value : 1;
-    
+
+    final maxValue =
+        sortedCategories.isNotEmpty ? sortedCategories.first.value : 1;
+
     return BarChartData(
       alignment: BarChartAlignment.spaceAround,
       maxY: maxValue.toDouble() * 1.2,
@@ -540,7 +542,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
           ),
         ),
         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles:
+            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
       ),
       borderData: FlBorderData(show: false),
       barGroups: sortedCategories.take(8).toList().asMap().entries.map((entry) {
@@ -551,7 +554,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
               toY: entry.value.value.toDouble(),
               color: Colors.blue[400],
               width: 20,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(4)),
             ),
           ],
         );
@@ -590,7 +594,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
           ),
         ),
         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles:
+            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
       ),
       borderData: FlBorderData(show: true),
       lineBarsData: [
@@ -603,7 +608,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
           dotData: const FlDotData(show: true),
           belowBarData: BarAreaData(
             show: true,
-            color: Colors.blue.withOpacity(0.2),
+            color: Colors.blue.withAlpha(51), // ~20% opacity
           ),
         ),
       ],
@@ -622,9 +627,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
 
     return Column(
       children: priorities.entries.map((entry) {
-        final percentage = 100; // Mock percentage
         final color = _getPriorityColor(entry.key);
-        
+
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
@@ -673,23 +677,33 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
     return Column(
       children: widget.categoryStats.entries.take(5).map((entry) {
         // Mock trend data
-        final trend = [1, -1, 1][entry.key.hashCode % 3]; // 1 = up, -1 = down, 0 = same
+        final trend =
+            [1, -1, 1][entry.key.hashCode % 3]; // 1 = up, -1 = down, 0 = same
         final trendPercent = (5 + (entry.key.hashCode % 15)).toString();
-        
+
         return ListTile(
           leading: Icon(
-            trend > 0 ? Icons.trending_up : 
-            trend < 0 ? Icons.trending_down : Icons.trending_flat,
-            color: trend > 0 ? Colors.green : 
-                  trend < 0 ? Colors.red : Colors.grey,
+            trend > 0
+                ? Icons.trending_up
+                : trend < 0
+                    ? Icons.trending_down
+                    : Icons.trending_flat,
+            color: trend > 0
+                ? Colors.green
+                : trend < 0
+                    ? Colors.red
+                    : Colors.grey,
           ),
           title: Text(entry.key),
           subtitle: Text('${entry.value} reports'),
           trailing: Text(
             '${trend > 0 ? '+' : trend < 0 ? '-' : ''}$trendPercent%',
             style: TextStyle(
-              color: trend > 0 ? Colors.green : 
-                    trend < 0 ? Colors.red : Colors.grey,
+              color: trend > 0
+                  ? Colors.green
+                  : trend < 0
+                      ? Colors.red
+                      : Colors.grey,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -703,7 +717,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
     // Mock resolution time data by category
     final categories = ['Garbage', 'Roads', 'Water', 'Electric'];
     final times = [24, 48, 36, 18]; // hours
-    
+
     return BarChartData(
       alignment: BarChartAlignment.spaceAround,
       maxY: 60,
@@ -716,7 +730,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
             getTitlesWidget: (double value, TitleMeta meta) {
               final index = value.toInt();
               if (index < categories.length) {
-                return Text(categories[index], style: const TextStyle(fontSize: 12));
+                return Text(categories[index],
+                    style: const TextStyle(fontSize: 12));
               }
               return const Text('');
             },
@@ -727,12 +742,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
             showTitles: true,
             reservedSize: 40,
             getTitlesWidget: (value, meta) {
-              return Text('${value.toInt()}h', style: const TextStyle(fontSize: 12));
+              return Text('${value.toInt()}h',
+                  style: const TextStyle(fontSize: 12));
             },
           ),
         ),
         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles:
+            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
       ),
       borderData: FlBorderData(show: false),
       barGroups: List.generate(categories.length, (index) {
@@ -743,7 +760,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
               toY: times[index].toDouble(),
               color: Colors.orange[400],
               width: 30,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(4)),
             ),
           ],
         );
@@ -754,17 +772,37 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
   /// Build SLA compliance widget
   Widget _buildSLACompliance() {
     final slaData = [
-      {'category': 'Critical Issues', 'target': 4, 'actual': 3.5, 'compliance': 87},
-      {'category': 'High Priority', 'target': 24, 'actual': 22, 'compliance': 92},
-      {'category': 'Medium Priority', 'target': 72, 'actual': 68, 'compliance': 94},
-      {'category': 'Low Priority', 'target': 168, 'actual': 145, 'compliance': 86},
+      {
+        'category': 'Critical Issues',
+        'target': 4,
+        'actual': 3.5,
+        'compliance': 87
+      },
+      {
+        'category': 'High Priority',
+        'target': 24,
+        'actual': 22,
+        'compliance': 92
+      },
+      {
+        'category': 'Medium Priority',
+        'target': 72,
+        'actual': 68,
+        'compliance': 94
+      },
+      {
+        'category': 'Low Priority',
+        'target': 168,
+        'actual': 145,
+        'compliance': 86
+      },
     ];
 
     return Column(
       children: slaData.map((data) {
         final compliance = data['compliance'] as int;
         final isGood = compliance >= 90;
-        
+
         return Container(
           margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.all(16),
@@ -830,7 +868,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
   Widget _buildDepartmentPerformance() {
     final departments = [
       {'name': 'Sanitation', 'completed': 45, 'pending': 12, 'efficiency': 79},
-      {'name': 'Public Works', 'completed': 38, 'pending': 18, 'efficiency': 68},
+      {
+        'name': 'Public Works',
+        'completed': 38,
+        'pending': 18,
+        'efficiency': 68
+      },
       {'name': 'Water Supply', 'completed': 32, 'pending': 8, 'efficiency': 80},
       {'name': 'Electricity', 'completed': 28, 'pending': 5, 'efficiency': 85},
     ];
@@ -838,9 +881,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
     return Column(
       children: departments.map((dept) {
         final efficiency = dept['efficiency'] as int;
-        final color = efficiency >= 80 ? Colors.green :
-                     efficiency >= 70 ? Colors.orange : Colors.red;
-        
+        final color = efficiency >= 80
+            ? Colors.green
+            : efficiency >= 70
+                ? Colors.orange
+                : Colors.red;
+
         return ListTile(
           title: Text(dept['name'] as String),
           subtitle: Text(
@@ -881,9 +927,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
         final value = metric['value'] as num;
         final max = metric['max'] as num;
         final percentage = (value / max * 100).clamp(0, 100).toInt();
-        final isGood = metric['name'] == 'Reopened Reports' ? 
-                      percentage <= 10 : percentage >= 70;
-        
+        final isGood = metric['name'] == 'Reopened Reports'
+            ? percentage <= 10
+            : percentage >= 70;
+
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
@@ -907,7 +954,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen>
               ),
               const SizedBox(width: 12),
               Text(
-                '${value}${metric['unit']}',
+                '$value${metric['unit']}',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,

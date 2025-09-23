@@ -16,7 +16,7 @@ class ReportCard extends StatelessWidget {
   final Function(String)? onUpvote;
 
   const ReportCard({
-    Key? key,
+    super.key,
     required this.report,
     this.showDistance = false,
     this.showUpvoteButton = false,
@@ -24,7 +24,7 @@ class ReportCard extends StatelessWidget {
     this.currentPosition,
     this.onTap,
     this.onUpvote,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -14,7 +14,7 @@ import 'penalties_screen.dart';
 /// Enhanced Admin dashboard with comprehensive features
 /// Supports role-based access control and advanced analytics
 class EnhancedAdminDashboard extends StatefulWidget {
-  const EnhancedAdminDashboard({Key? key}) : super(key: key);
+  const EnhancedAdminDashboard({super.key});
 
   @override
   State<EnhancedAdminDashboard> createState() => _EnhancedAdminDashboardState();
@@ -136,7 +136,7 @@ class _EnhancedAdminDashboardState extends State<EnhancedAdminDashboard>
         : 0;
 
     // Calculate average resolution time (mock data for now)
-    final avgResolutionHours = 48; // TODO: Calculate from actual completion times
+    const avgResolutionHours = 48; // TODO: Calculate from actual completion times
     
     return {
       'reportsThisWeek': reportsThisWeek,

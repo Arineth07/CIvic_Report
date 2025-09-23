@@ -456,7 +456,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: DropdownButtonFormField<String>(
-                  value: _selectedGender,
+                  initialValue: _selectedGender,
                   items: _genderOptions
                       .map((gender) => DropdownMenuItem(
                             value: gender,

@@ -5,7 +5,7 @@ import '../../config/app_config.dart';
 /// User management screen for super admins
 /// Features: user list, role management, permissions, user statistics
 class UserManagementScreen extends StatefulWidget {
-  const UserManagementScreen({Key? key}) : super(key: key);
+  const UserManagementScreen({super.key});
 
   @override
   State<UserManagementScreen> createState() => _UserManagementScreenState();
@@ -169,7 +169,7 @@ class _UserManagementScreenState extends State<UserManagementScreen>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('User Details'),
+        title: const Text('User Details'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -238,7 +238,7 @@ class _UserManagementScreenState extends State<UserManagementScreen>
                 const SizedBox(height: 16),
                 
                 DropdownButtonFormField<String>(
-                  value: selectedRole,
+                  initialValue: selectedRole,
                   decoration: const InputDecoration(
                     labelText: 'Role',
                     border: OutlineInputBorder(),
@@ -483,7 +483,7 @@ class _UserManagementScreenState extends State<UserManagementScreen>
                   const SizedBox(width: 16),
                   Expanded(
                     child: DropdownButtonFormField<String>(
-                      value: _selectedRoleFilter,
+                      initialValue: _selectedRoleFilter,
                       decoration: InputDecoration(
                         labelText: 'Role',
                         border: OutlineInputBorder(

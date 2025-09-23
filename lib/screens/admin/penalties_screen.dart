@@ -8,10 +8,10 @@ class PenaltiesScreen extends StatefulWidget {
   final VoidCallback? onPenaltyAdded;
 
   const PenaltiesScreen({
-    Key? key,
+    super.key,
     required this.canAddPenalty,
     this.onPenaltyAdded,
-  }) : super(key: key);
+  });
 
   @override
   State<PenaltiesScreen> createState() => _PenaltiesScreenState();
@@ -99,7 +99,7 @@ class _PenaltiesScreenState extends State<PenaltiesScreen> {
                 const SizedBox(height: 16),
                 
                 DropdownButtonFormField<String>(
-                  value: selectedType,
+                  initialValue: selectedType,
                   decoration: const InputDecoration(
                     labelText: 'Penalty Type',
                     border: OutlineInputBorder(),
@@ -197,7 +197,7 @@ class _PenaltiesScreenState extends State<PenaltiesScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Penalty Details'),
+        title: const Text('Penalty Details'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

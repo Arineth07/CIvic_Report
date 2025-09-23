@@ -488,7 +488,7 @@ Respond with only one word: Low, Medium, or High.''';
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
-                  value: _selectedSeverity,
+                  initialValue: _selectedSeverity,
                   items: _severityLevels
                       .map((s) => DropdownMenuItem<String>(
                             value: s,
@@ -873,11 +873,6 @@ Respond with only one word: Low, Medium, or High.''';
         ),
         body: TabBarView(
           children: [_buildNewReportTab(), _buildMyReportsTab()],
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: _pickImageFromCamera,
-          icon: const Icon(Icons.camera_alt),
-          label: const Text('Capture'),
         ),
       ),
     );

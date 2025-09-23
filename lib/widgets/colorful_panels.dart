@@ -15,7 +15,7 @@ class ReportPanel extends StatelessWidget {
   final Function(String reportId)? onUpvote;
 
   const ReportPanel({
-    Key? key,
+    super.key,
     required this.report,
     this.onTap,
     this.showDistance = false,
@@ -23,7 +23,7 @@ class ReportPanel extends StatelessWidget {
     this.showUpvoteButton = false,
     this.currentUserId,
     this.onUpvote,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +239,7 @@ class ReportPanel extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.thumb_up,
                                 color: Colors.blue,
                                 size: 14,
@@ -385,12 +385,12 @@ class CommunityPanel extends StatelessWidget {
   final String? currentUserId;
 
   const CommunityPanel({
-    Key? key,
+    super.key,
     required this.community,
     this.onTap,
     this.onJoin,
     this.currentUserId,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -470,7 +470,7 @@ class CommunityPanel extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.people,
                             color: Colors.purple,
                             size: 14,
@@ -478,7 +478,7 @@ class CommunityPanel extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             '${community.volunteersJoined}/${community.volunteersNeeded}',
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.purple,
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
@@ -646,7 +646,7 @@ class CommunityPanel extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Colors.blue),
                         ),
-                        child: Row(
+                        child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -654,7 +654,7 @@ class CommunityPanel extends StatelessWidget {
                               color: Colors.blue,
                               size: 16,
                             ),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4),
                             Text(
                               'Joined',
                               style: TextStyle(
@@ -715,12 +715,12 @@ class TaskPanel extends StatelessWidget {
   final String? currentUserId;
 
   const TaskPanel({
-    Key? key,
+    super.key,
     required this.task,
     this.onTap,
     this.onTakeTask,
     this.currentUserId,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -797,7 +797,7 @@ class TaskPanel extends StatelessWidget {
                       ),
                       child: Text(
                         task.typeText,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.indigo,
                           fontWeight: FontWeight.w500,
                           fontSize: 10,
@@ -907,7 +907,7 @@ class TaskPanel extends StatelessWidget {
                             ),
                             const SizedBox(width: 2),
                             Text(
-                              '${task.reward!.toStringAsFixed(0)}',
+                              task.reward!.toStringAsFixed(0),
                               style: TextStyle(
                                 color: Colors.amber.shade700,
                                 fontSize: 10,
@@ -994,7 +994,7 @@ class TaskPanel extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Colors.orange),
                         ),
-                        child: Row(
+                        child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -1002,7 +1002,7 @@ class TaskPanel extends StatelessWidget {
                               color: Colors.orange,
                               size: 16,
                             ),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4),
                             Text(
                               'My Task',
                               style: TextStyle(
@@ -1025,7 +1025,7 @@ class TaskPanel extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Colors.green),
                         ),
-                        child: Row(
+                        child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -1033,7 +1033,7 @@ class TaskPanel extends StatelessWidget {
                               color: Colors.green,
                               size: 16,
                             ),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4),
                             Text(
                               'Completed',
                               style: TextStyle(

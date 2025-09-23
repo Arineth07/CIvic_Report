@@ -11,9 +11,9 @@ class ReportManagementScreen extends StatefulWidget {
   final VoidCallback? onReportUpdated;
 
   const ReportManagementScreen({
-    Key? key,
+    super.key,
     this.onReportUpdated,
-  }) : super(key: key);
+  });
 
   @override
   State<ReportManagementScreen> createState() => _ReportManagementScreenState();
@@ -461,7 +461,7 @@ class _ReportManagementScreenState extends State<ReportManagementScreen> {
     return Container(
       constraints: const BoxConstraints(minWidth: 120),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         decoration: InputDecoration(
           labelText: label,
           border: OutlineInputBorder(
@@ -533,7 +533,7 @@ class _ReportManagementScreenState extends State<ReportManagementScreen> {
           });
         } else {
           setState(() {
-            _sortBy = value!;
+            _sortBy = value;
             _applyFilters();
           });
         }
